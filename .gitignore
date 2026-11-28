@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# IDE
+.idea/
+
+# Dossier destiné à l'agent Vibe
+Mistral_Vibe/
+
+# Données et sorties (trop volumineux pour git)
+data/
+outputs/

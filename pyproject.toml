@@ -7,7 +7,14 @@ authors = [
     { name = "Julien Notarangelo", email = "346792374+jnotarangelo@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.11.2",
+    "medmnist>=3.0.2",
+    "numpy<2",
+    "scikit-learn>=1.9.1",
+    "torch==2.2.2",
+    "torchvision==0.17.2",
+]
 
 [project.scripts]
 deep-cnn-bloodmnist = "deep_cnn_bloodmnist:main"
