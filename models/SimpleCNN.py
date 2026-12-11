@@ -2,31 +2,31 @@ import torch
 from torch import nn
 
 
-class simpleCNN(nn.Module):
+class SimpleCNN(nn.Module):
     def __init__(self):
         super().__init__()
-        self.name = "simpleCNN"
+        self.name = "SimpleCNN"
         # Convolution 3*3, 16 filters
-        self.conv1 = nn.Conv2d(3, 30, kernel_size=3, stride=1, padding=1)
+        self.conv1 = nn.Conv2d(3, 16, kernel_size=3, stride=1, padding=1)
         # Dividing the shape by 2
         self.pool1 = nn.MaxPool2d(kernel_size=2, stride=2)
-        # Convolution 3*3, 16 filters
-        self.conv2 = nn.Conv2d(30, 30, kernel_size=3, stride=1, padding=1)
+        # Convolution 3*3, 32 filters
+        self.conv2 = nn.Conv2d(16, 32, kernel_size=3, stride=1, padding=1)
         # Dividing the shape by 2
         self.pool2 = nn.MaxPool2d(kernel_size=2, stride=2)
-        # Convolution 3*3, 20 filters
-        self.conv3 = nn.Conv2d(30, 30, kernel_size=3)
+        # Convolution 3*3, 64 filters
+        self.conv3 = nn.Conv2d(32, 32, kernel_size=3)
         # Initiating the weights
         torch.nn.init.xavier_uniform_(self.conv1.weight)
         torch.nn.init.xavier_uniform_(self.conv2.weight)
         torch.nn.init.xavier_uniform_(self.conv3.weight)
         # Input layer
-        self.lin1 = nn.Linear(5*5*30, 200)
+        self.lin1 = nn.Linear(5*5*32, 128)
         # Hidden layers
-        self.lin2 = nn.Linear(200, 100)
-        self.lin3 = nn.Linear(100, 50)
+        self.lin2 = nn.Linear(128, 64)
+        self.lin3 = nn.Linear(64, 32)
         # Output layer
-        self.lin4 = nn.Linear(50, 8)
+        self.lin4 = nn.Linear(32, 8)
         # Convolutions
         self.feature = nn.Sequential(self.conv1, nn.ReLU(), self.pool1, self.conv2, nn.ReLU(), self.pool2, self.conv3)
         # Classifier
