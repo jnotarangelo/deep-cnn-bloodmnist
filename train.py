@@ -101,7 +101,7 @@ def compute_metrics(output, target) -> dict:
 
 
 def metrics_from_predictions(pred, target) -> dict:
-    """Accuracy, macro-F1 and balanced accuracy from predictions pred (N,) and labels target (N,).
+    """Macro-F1 and balanced accuracy from predictions pred (N,) and labels target (N,).
 
     Both vectors are 1-D of length N (one class index per sample), so every metric
     reduces along the only dimension, dim 0. Macro-F1 averages the per-class F1 over
@@ -142,8 +142,8 @@ def train(
       final weights as `<run_name>.pt` at the end.
     - `resume_from`: path to a checkpoint to resume training from.
 
-    Returns the history dict with per-epoch metrics: train_loss, train_acc, train_f1_macro,
-    train_bal_acc, plus the "val_*" validation keys (val_epoch, val_loss, val_acc,
+    Returns the history dict with per-epoch metrics: train_loss, train_f1_macro,
+    train_bal_acc, plus the "val_*" validation keys (val_epoch, val_loss,
     val_f1_macro, val_bal_acc) and run_name. Metrics are computed once per epoch on the
     concatenated predictions of the whole epoch, shape (N,), not averaged per batch.
     """
@@ -223,7 +223,7 @@ def train(
             history["val_f1_macro"].append(m["f1_macro"])
             history["val_bal_acc"].append(m["balanced_accuracy"])
 
-            # Best model so far (validation accuracy)
+            # Best model so far (validation f1 macro)
             if checkpoint_dir is not None and m["f1_macro"] > best_f1:
                 best_f1 = m["f1_macro"]
                 save_checkpoint(Path(checkpoint_dir) / f"{run_name}_best.pt", model, optimizer, epoch, history, run_name, best_f1)
