@@ -52,7 +52,7 @@ def save_checkpoint(
     epoch: int,
     history: dict,
     run_name: str,
-    best_acc: float,
+    best_f1: float,
 ) -> None:
     """Save a full training checkpoint (weights + optimizer + epoch + history) to resume later."""
     path = Path(path)
@@ -64,7 +64,7 @@ def save_checkpoint(
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
             "history": history,
-            "best_acc": best_acc,
+            "best_f1": best_f1,
         },
         path,
     )
@@ -127,9 +127,9 @@ def train(
     log_dir="runs",
     run_name=None,
     device=None,
-    eval_every=5,
+    eval_every=10,
     checkpoint_dir=None,
-    checkpoint_every=10,
+    checkpoint_every=20,
     resume_from=None,
 ):
     """Training loop with TensorBoard logging and optional checkpointing.
@@ -138,13 +138,13 @@ def train(
       `<model.name>_<timestamp>`. The returned history also carries it under "run_name".
     - `device`: torch.device, defaults to `get_device()`. Model and batches are moved to it.
     - `checkpoint_dir`: if set, saves `<run_name>_last.pt` every `checkpoint_every` epochs
-      (and at the last epoch), `<run_name>_best.pt` whenever val accuracy improves, and the
+      (and at the last epoch), `<run_name>_best.pt` whenever val f1 macro improves, and the
       final weights as `<run_name>.pt` at the end.
     - `resume_from`: path to a checkpoint to resume training from.
 
     Returns the history dict with per-epoch metrics: train_loss, train_acc, train_f1_macro,
-    train_bal_acc, plus the "test_*" validation keys (test_epoch, test_loss, test_acc,
-    test_f1_macro, test_bal_acc) and run_name. Metrics are computed once per epoch on the
+    train_bal_acc, plus the "val_*" validation keys (val_epoch, val_loss, val_acc,
+    val_f1_macro, val_bal_acc) and run_name. Metrics are computed once per epoch on the
     concatenated predictions of the whole epoch, shape (N,), not averaged per batch.
     """
     device = device or get_device()
@@ -153,7 +153,7 @@ def train(
     writer = SummaryWriter(log_dir=str(Path(log_dir) / run_name))
     history = {
         "train_loss": [], "train_f1_macro": [], "train_bal_acc": [],
-        "test_epoch": [], "test_loss": [], "test_f1_macro": [], "test_bal_acc": [],
+        "val_epoch": [], "val_loss": [], "val_f1_macro": [], "val_bal_acc": [],
     }
 
     start_epoch = 0
@@ -162,9 +162,9 @@ def train(
         ckpt = load_checkpoint(resume_from, model, optimizer, map_location=device)
         start_epoch = ckpt["epoch"] + 1
         history = ckpt["history"]
-        best_f1 = ckpt.get("best_f1", max(history["test_f1_macro"], default=0.0))
+        best_f1 = ckpt.get("best_f1", max(history["val_f1_macro"], default=0.0))
         print(f"Resumed from {resume_from} (epoch {ckpt['epoch']}, best_f1={best_f1:.4f})")
-    for key in ("train_f1_macro", "train_bal_acc", "test_f1_macro", "test_bal_acc"):
+    for key in ("train_f1_macro", "train_bal_acc", "val_f1_macro", "val_bal_acc"):
         history.setdefault(key, [])
 
     if checkpoint_dir is not None:
@@ -213,15 +213,15 @@ def train(
                     targets.append(y)
                     count += len(x)
 
-            test_loss = (cumloss / count).item()
+            val_loss = (cumloss / count).item()
             m = metrics_from_predictions(torch.cat(preds), torch.cat(targets))
-            writer.add_scalar("Loss/test", test_loss, epoch)
-            writer.add_scalar("F1Macro/test", m["f1_macro"], epoch)
-            writer.add_scalar("BalancedAccuracy/test", m["balanced_accuracy"], epoch)
-            history["test_epoch"].append(epoch)
-            history["test_loss"].append(test_loss)
-            history["test_f1_macro"].append(m["f1_macro"])
-            history["test_bal_acc"].append(m["balanced_accuracy"])
+            writer.add_scalar("Loss/val", val_loss, epoch)
+            writer.add_scalar("F1Macro/val", m["f1_macro"], epoch)
+            writer.add_scalar("BalancedAccuracy/val", m["balanced_accuracy"], epoch)
+            history["val_epoch"].append(epoch)
+            history["val_loss"].append(val_loss)
+            history["val_f1_macro"].append(m["f1_macro"])
+            history["val_bal_acc"].append(m["balanced_accuracy"])
 
             # Best model so far (validation accuracy)
             if checkpoint_dir is not None and m["f1_macro"] > best_f1:
