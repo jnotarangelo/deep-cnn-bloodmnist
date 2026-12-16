@@ -73,5 +73,5 @@ So that baseline vs augmentation (and later vs transfer learning) is interpretab
 
 | run | epochs | best val F1 (epoch) | test macro-F1 | test balanced acc |
 |---|---|---|---|---|
-| SimpleCNN_baseline | 100 | | | |
-| SimpleCNN_augmented | 1000 | | | |
+| SimpleCNN_baseline | 500 | 0.9359 (100)| 0.9209| 0.9195|
+| SimpleCNN_augmented | 500 | 0.9620 (480)| 0.9500| 0.9516|
