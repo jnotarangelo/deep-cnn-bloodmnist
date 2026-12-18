@@ -9,9 +9,12 @@ Usage in a notebook or script:
 
 from pathlib import Path
 
+import torch
 from medmnist import BloodMNIST
 from torch.utils.data import DataLoader
 from torchvision import transforms
+
+from deep_cnn_bloodmnist.utils import set_seed
 
 # Project root (src/deep_cnn_bloodmnist/data.py -> root), data/ folder next to it
 DATA_ROOT = Path(__file__).resolve().parents[2] / "data"
@@ -92,13 +95,22 @@ def load_dataloaders(
     fill = 0,
     rotation_degrees = 15,
     preprocess = None,
+    seed: int | None = None,
 ) -> tuple[DataLoader, DataLoader, DataLoader]:
     """Load BloodMNIST and return (train_loader, val_loader, test_loader).
     preprocess: optional callable appended last in every split's transform,
     e.g. weights.transforms() of a pretrained model.
+    seed: if set, fixes the global RNG (via set_seed, so augmentations are
+    reproducible too) and gives the shuffled train loader its own seeded
+    generator, independent of the global RNG state.
     """
+    if seed is not None:
+        set_seed(seed)
+        generator = torch.Generator().manual_seed(seed)
+    else:
+        generator = None
     train_dataset, val_dataset, test_dataset = load_datasets(root=root, augment=augment, fill=fill, rotation_degrees=rotation_degrees, preprocess=preprocess)
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, generator=generator)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
     return train_loader, val_loader, test_loader

@@ -21,7 +21,7 @@ from torch import nn
 from torch.utils.tensorboard import SummaryWriter
 from tqdm import tqdm
 from deep_cnn_bloodmnist.metrics import metrics_from_predictions
-from deep_cnn_bloodmnist.utils import get_device, make_run_name, save_model, save_checkpoint, load_checkpoint
+from deep_cnn_bloodmnist.utils import get_device, make_run_name, save_model, save_checkpoint, load_checkpoint, set_seed
 
 
 def train(
@@ -38,6 +38,7 @@ def train(
     checkpoint_every=20,
     resume_from: bool =None,
     freeze: bool =None,
+    seed: int | None = None,
 ):
     """Training loop with TensorBoard logging and optional checkpointing.
 
@@ -48,12 +49,17 @@ def train(
       (and at the last epoch), `<run_name>_best.pt` whenever val f1 macro improves, and the
       final weights as `<run_name>.pt` at the end.
     - `resume_from`: path to a checkpoint to resume training from.
+    - `seed`: if set, calls `set_seed(seed)` at the start so the run is
+      reproducible (dropout, shuffling, etc.). Note: the model weights should
+      already be seeded before this call for full reproducibility.
 
     Returns the history dict with per-epoch metrics: train_loss, train_f1_macro,
     train_bal_acc, plus the "val_*" validation keys (val_epoch, val_loss,
     val_f1_macro, val_bal_acc) and run_name. Metrics are computed once per epoch on the
     concatenated predictions of the whole epoch, shape (N,), not averaged per batch.
     """
+    if seed is not None:
+        set_seed(seed)
     device = device or get_device()
     model.to(device)
     run_name = make_run_name(model, run_name)
