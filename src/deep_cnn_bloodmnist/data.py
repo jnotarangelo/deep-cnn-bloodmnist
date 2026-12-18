@@ -9,6 +9,7 @@ Usage in a notebook or script:
 
 from pathlib import Path
 
+import numpy as np
 import torch
 from medmnist import BloodMNIST
 from torch.utils.data import DataLoader
@@ -37,12 +38,12 @@ def train_transform(fill: float=0.0, rotation_degrees=15, preprocess=None) -> tr
     """
 
     tf = [
+        transforms.ToTensor(),
         transforms.RandomHorizontalFlip(p=0.5),
         transforms.RandomVerticalFlip(p=0.5),
         transforms.RandomRotation(degrees=rotation_degrees, fill=fill),
         transforms.RandomAffine(degrees=0, translate=(0.1, 0.1), scale=(0.9, 1.1), fill=fill),
         transforms.ColorJitter(brightness=0.2, contrast=0.2),
-        transforms.ToTensor(),
     ]
     if preprocess is not None:
         tf.append(preprocess)  # model preprocessing LAST (after ToTensor)
@@ -114,3 +115,18 @@ def load_dataloaders(
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
     return train_loader, val_loader, test_loader
+
+def estimate_background_fill(root=DATA_ROOT, border=3) -> tuple[float, float, float]:
+    """Median per channel of the border pixels (a `border`-px band around each image)
+    over all the training set images -> background color in [0,1], to use as `fill=`
+    in the geometric transforms, so that corners uncovered by rotation/translation
+    are filled with the light background color instead of black."""
+    raw = BloodMNIST(split="train", transform=None, download=True, root=str(root))
+    pixels = []
+    for i in range(len(raw)):
+        img = np.asarray(raw[i][0])                     # (28,28,3) uint8
+        b = border
+        pixels.append(np.concatenate([img[:b].reshape(-1, 3), img[-b:].reshape(-1, 3),
+                                      img[:, :b].reshape(-1, 3), img[:, -b:].reshape(-1, 3)]))
+    med = np.median(np.concatenate(pixels), axis=0) / 255.0
+    return tuple(med.round(4))
