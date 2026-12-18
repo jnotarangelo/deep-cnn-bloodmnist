@@ -36,7 +36,8 @@ def train(
     eval_every=10,
     checkpoint_dir=None,
     checkpoint_every=20,
-    resume_from=None,
+    resume_from: bool =None,
+    freeze: bool =None,
 ):
     """Training loop with TensorBoard logging and optional checkpointing.
 
@@ -81,6 +82,10 @@ def train(
     for epoch in tqdm(range(start_epoch, epochs)):
         # --- Training phase ---
         model.train()
+        if freeze:
+            for m in model.modules():
+                if isinstance(m, (nn.BatchNorm2d, nn.Dropout)):
+                    m.eval()
         cumloss, count = 0, 0
         preds, targets = [], []
         for x, y in train_loader:
