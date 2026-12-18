@@ -20,7 +20,7 @@ CLASS_NAMES = [
     "basophil",
     "eosinophil",
     "erythroblast",
-    "immature granulocyte",
+    "immature granulocytes",
     "lymphocyte",
     "monocyte",
     "neutrophil",
@@ -28,7 +28,7 @@ CLASS_NAMES = [
 ]
 
 
-def train_transform(preprocess=None) -> transforms.Compose:
+def train_transform(fill: float=0.0, rotation_degrees=15, preprocess=None) -> transforms.Compose:
     """Transforms with data augmentation, reserved for the train split.
     Preprocess is applied if required for transfer learning.
     """
@@ -36,8 +36,8 @@ def train_transform(preprocess=None) -> transforms.Compose:
     tf = [
         transforms.RandomHorizontalFlip(p=0.5),
         transforms.RandomVerticalFlip(p=0.5),
-        transforms.RandomRotation(degrees=15),
-        transforms.RandomAffine(degrees=0, translate=(0.1, 0.1), scale=(0.9, 1.1)),
+        transforms.RandomRotation(degrees=rotation_degrees, fill=fill),
+        transforms.RandomAffine(degrees=0, translate=(0.1, 0.1), scale=(0.9, 1.1), fill=fill),
         transforms.ColorJitter(brightness=0.2, contrast=0.2),
         transforms.ToTensor(),
     ]
@@ -59,6 +59,8 @@ def eval_transform(preprocess=None) -> transforms.Compose:
 def load_datasets(
     root: str | Path = DATA_ROOT,
     augment: bool = False,
+    fill = 0,
+    rotation_degrees = 15,
     preprocess = None,
 ) -> tuple[BloodMNIST, BloodMNIST, BloodMNIST]:
     """Load the three BloodMNIST splits.
@@ -69,7 +71,7 @@ def load_datasets(
     e.g. weights.transforms() of a pretrained model.
     """
     root = str(root)
-    train_tf = train_transform(preprocess) if augment else eval_transform(preprocess)
+    train_tf = train_transform(fill, rotation_degrees, preprocess) if augment else eval_transform(preprocess)
     eval_tf = eval_transform(preprocess)
     test_tf = eval_transform(preprocess)
 
@@ -87,13 +89,15 @@ def load_dataloaders(
     batch_size: int = 128,
     root: str | Path = DATA_ROOT,
     augment: bool = False,
+    fill = 0,
+    rotation_degrees = 15,
     preprocess = None,
 ) -> tuple[DataLoader, DataLoader, DataLoader]:
     """Load BloodMNIST and return (train_loader, val_loader, test_loader).
     preprocess: optional callable appended last in every split's transform,
     e.g. weights.transforms() of a pretrained model.
     """
-    train_dataset, val_dataset, test_dataset = load_datasets(root=root, augment=augment, preprocess=preprocess)
+    train_dataset, val_dataset, test_dataset = load_datasets(root=root, augment=augment, fill=fill, rotation_degrees=rotation_degrees, preprocess=preprocess)
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
