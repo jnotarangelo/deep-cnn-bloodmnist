@@ -96,6 +96,9 @@ def load_dataloaders(
     fill = 0,
     rotation_degrees = 15,
     preprocess = None,
+    num_workers = None,
+    prefetch_factor = None,
+    persistent_workers=False,
     seed: int | None = None,
 ) -> tuple[DataLoader, DataLoader, DataLoader]:
     """Load BloodMNIST and return (train_loader, val_loader, test_loader).
@@ -111,8 +114,12 @@ def load_dataloaders(
     else:
         generator = None
     train_dataset, val_dataset, test_dataset = load_datasets(root=root, augment=augment, fill=fill, rotation_degrees=rotation_degrees, preprocess=preprocess)
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, generator=generator)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, generator=generator, num_workers=num_workers,
+        prefetch_factor=prefetch_factor if num_workers > 0 else None,
+        persistent_workers=persistent_workers and num_workers > 0,)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers,
+        prefetch_factor=prefetch_factor if num_workers > 0 else None,
+        persistent_workers=persistent_workers and num_workers > 0,)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
     return train_loader, val_loader, test_loader
 
