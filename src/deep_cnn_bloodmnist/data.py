@@ -96,7 +96,7 @@ def load_dataloaders(
     fill = 0,
     rotation_degrees = 15,
     preprocess = None,
-    num_workers = None,
+    num_workers: int = 0,
     prefetch_factor = None,
     persistent_workers=False,
     seed: int | None = None,
