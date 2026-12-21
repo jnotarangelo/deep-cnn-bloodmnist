@@ -1,26 +1,8 @@
 # Baseline — SimpleCNN from scratch on BloodMNIST
 
-Summary of the baseline setup: a single CNN defined from scratch (`SimpleCNN`), trained on BloodMNIST. The experimental protocol shared by all baseline runs is described in `docs/protocole_cnn_baseline.md`.
+Summary of the baseline setup: a single CNN defined from scratch (`SimpleCNN`), trained on BloodMNIST. The experimental protocol shared by all baseline runs is described in `docs/protocol_cnn_baseline.md`.
 
-## 1. Design choices
-
-| Element | Choice | Why |
-|---|---|---|
-| Data | BloodMNIST (MedMNIST) — 8 blood cell classes, 28×28 images, ~17,000 images (train 11,959 / val 1,712 / test 3,421) | Medical domain, small enough to iterate quickly |
-| Experiment tracking | **TensorBoard** (not MLflow) | MLflow depends on `cryptography`, not installable on Intel Mac in our env. TensorBoard is already part of the project plan |
-| Entry point | Notebooks `dataops/train_baseline.ipynb` (no augmentation) and `dataops/data_augmentation.ipynb` (augmented train split) | Allows producing plots and explaining the approach |
-
-## 2. Files in place
-
-- `models/SimpleCNN.py` — the baseline network (`SimpleCNN`, 127,464 parameters)
-- `train.py` — training utilities: `get_device()` (CUDA > MPS > CPU), `train()` (training loop + periodic evaluation + TensorBoard logging + checkpointing), `save_model()` / `save_checkpoint()` / `load_checkpoint()`, and `compute_metrics()` (macro-F1, balanced accuracy)
-- `src/deep_cnn_bloodmnist/data.py` — `load_dataloaders()` returning the BloodMNIST train/val/test loaders (optional augmentation on the train split via `augment=True`)
-- `dataops/train_baseline.ipynb` — baseline run: data + model + training wired together, plots the curves, evaluates the test set on the best checkpoint
-- `dataops/data_augmentation.ipynb` — same, with data augmentation on the train split
-- `runs/` — TensorBoard logs (`tensorboard --logdir runs`, then http://localhost:6006)
-- `checkpoints/` — saved weights and training checkpoints (both folders are gitignored)
-
-## 3. Architecture of the `SimpleCNN` network
+## Architecture of the `SimpleCNN` network
 
 Fully self-contained network, defined from scratch: **3 convolutional layers (16, 32, then 32 filters) + 4 linear layers**, i.e. **127,464 parameters**.
 
@@ -170,20 +152,4 @@ Parameter count formulas — convolution: `(C_in × C_out × k × k) + C_out` (b
 - The network head is split into two explicit blocks: `feature` (feature extractor) and `classifier` (classifier) — handy for probing later (hooks on `feature`).
 - Loss: `CrossEntropyLoss`; optimizer: Adam (lr = 1e-3); batch size: 128.
 
-## 4. Training
 
-- Loop in `train.py` (`train()`). The device is chosen automatically by `get_device()` (CUDA, else MPS on Apple Silicon, else CPU); the model and every batch are moved to it.
-- TensorBoard run directory: `runs/<run_name>/`, where `run_name` is a parameter (default `<model.name>_<timestamp>`), so each run is easy to find (`tensorboard --logdir runs`). Before rerunning with the same `run_name`, delete `runs/<run_name>/` and `checkpoints/<run_name>*` — otherwise the new TensorBoard events merge with the old ones.
-- Periodic evaluation on the validation set every `eval_every` epochs (default 10) and at the last epoch.
-- Metrics are computed **once per epoch** on the concatenated predictions of the whole epoch (shape `(N,)`), not averaged per batch: **macro-F1** and **balanced accuracy** (sklearn), chosen because BloodMNIST classes are imbalanced. Logged to TensorBoard as `Loss/`, `F1Macro/`, `BalancedAccuracy/` with `train`/`val` suffixes, and returned in the `history` dict (`train_loss`, `train_f1_macro`, `train_bal_acc`, `val_epoch`, `val_loss`, `val_f1_macro`, `val_bal_acc`, `run_name`).
-- Checkpointing: with `checkpoint_dir` set, `train()` saves `<run_name>_last.pt` every `checkpoint_every` epochs (default 20, and at the last epoch; weights + optimizer + epoch + history + `best_f1`), `<run_name>_best.pt` whenever the validation **F1 macro** improves, and the final weights as `<run_name>.pt` (state_dict only). Resume with `resume_from=...`; `save_model()` / `load_checkpoint()` handle saving and reloading.
-- The notebooks plot the curves from the returned `history` (`val_*` keys), save them to `outputs/`, then evaluate the **test set once, on the best checkpoint** (`load_checkpoint("checkpoints/<run_name>_best.pt", model=model)`), not on the last-epoch model.
-
-## 5. Planned next steps
-
-See `docs/protocole_cnn_baseline.md` for the shared experimental protocol and `docs/next_steps.md` for optional improvements (input normalization, weighted cross-entropy).
-
-1. Transfer learning with at least 2 pre-trained networks (ImageNet), transfer done manually.
-2. Comparison of frozen model vs fine-tuning.
-3. Impact of sample size (down to 1% of the data).
-4. Probing (hooks + probes) and interpretability (saliency or CAM).
