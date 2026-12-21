@@ -36,7 +36,7 @@ def train(
     eval_every=10,
     checkpoint_dir=None,
     checkpoint_every=20,
-    resume_from: bool =None,
+    resume_from: str | Path | None = None,
     freeze: bool =False,
     seed: int | None = None,
 ):

@@ -14,7 +14,7 @@ class SimpleCNN(nn.Module):
         self.conv2 = nn.Conv2d(16, 32, kernel_size=3, stride=1, padding=1)
         # Dividing the shape by 2
         self.pool2 = nn.MaxPool2d(kernel_size=2, stride=2)
-        # Convolution 3*3, 64 filters
+        # Convolution 3*3, 32 filters
         self.conv3 = nn.Conv2d(32, 32, kernel_size=3)
         # Initiating the weights
         torch.nn.init.xavier_uniform_(self.conv1.weight)
