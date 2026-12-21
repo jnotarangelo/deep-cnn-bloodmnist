@@ -108,6 +108,35 @@ uv run jupyter lab   # open the notebooks in dataops/ in order, 00 → 07
   training-sample-size study (down to 1%), weighted cross-entropy for the imbalanced
   classes, Grad-CAM extended to the ResNet-18.
 
+## Dataset and citation
+
+The dataset is [BloodMNIST](https://medmnist.com/) from the MedMNIST benchmark
+(17,092 images of normal blood cells, 8 classes; data file hosted on
+[Zenodo](https://zenodo.org/records/10519652), license CC BY 4.0).
+
+If you use this dataset, please cite both MedMNIST papers, as requested on the Zenodo record:
+
+```bibtex
+@article{medmnistv2,
+    title={MedMNIST v2-A large-scale lightweight benchmark for 2D and 3D biomedical image classification},
+    author={Yang, Jiancheng and Shi, Rui and Wei, Donglai and Liu, Zequan and Zhao, Lin and Ke, Bilian and Pfister, Hanspeter and Ni, Bingbing},
+    journal={Scientific Data},
+    volume={10},
+    number={1},
+    pages={41},
+    year={2023},
+    publisher={Nature Publishing Group UK London}
+}
+
+@inproceedings{medmnistv1,
+    title={MedMNIST Classification Decathlon: A Lightweight AutoML Benchmark for Medical Image Analysis},
+    author={Yang, Jiancheng and Shi, Rui and Ni, Bingbing},
+    booktitle={IEEE 18th International Symposium on Biomedical Imaging (ISBI)},
+    pages={191--195},
+    year={2021}
+}
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
