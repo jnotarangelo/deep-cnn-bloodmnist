@@ -1,7 +1,7 @@
 [project]
 name = "deep-cnn-bloodmnist"
 version = "0.1.0"
-description = "Add your description here"
+description = "Deep CNN on BloodMNIST — PyTorch classification with data augmentation, transfer learning, Grad-CAM and linear probing"
 readme = "README.md"
 authors = [
     { name = "Julien Notarangelo", email = "346792374+jnotarangelo@users.noreply.github.com" }
