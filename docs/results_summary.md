@@ -73,6 +73,7 @@ Linear probes trained on frozen intermediate activations (notebooks `06a` and `0
 ## 5. Limitations and open questions
 
 - **Cross-family comparisons** mix architecture, preprocessing and training-budget differences.
-- **All ResNet-18 results use 28×28 inputs**; whether 224×224 inputs would close the remaining gap with the augmented SimpleCNN is untested.
+- **All ResNet-18 results use 28×28 inputs**; whether 224×224 inputs would close the remaining gap with the augmented SimpleCNN is untested. The possibility of changing the size of the first layer kernel (7 by default) is also an option.
 - **Background-fill vs black-fill** difference (+0.003 test F1) is small; repeated seeds would be needed to assess robustness.
 - The **border-learning artifact** revealed by Grad-CAM is only partially fixed by background fill; other remedies (e.g. padding strategies, larger inputs) remain open.
+- As the classes are imbalanced, a weighted CrossEntropyLoss would be worth testing.   

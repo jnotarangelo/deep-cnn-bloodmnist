@@ -1,6 +1,6 @@
-# Baseline — SimpleCNN from scratch on BloodMNIST
+# SimpleCNN — architecture
 
-Summary of the baseline setup: a single CNN defined from scratch (`SimpleCNN`), trained on BloodMNIST. The experimental protocol shared by all baseline runs is described in `docs/protocol_cnn_baseline.md`.
+This document describes **only the architecture** of `SimpleCNN` (`models/SimpleCNN.py`), a CNN defined from scratch for BloodMNIST (3×28×28 inputs, 8 classes). The training and evaluation protocol is documented separately in `docs/protocol_cnn_baseline.md`.
 
 ## Architecture of the `SimpleCNN` network
 
@@ -146,10 +146,9 @@ Linear(32→8)                                    →  8 classes (logits)
 
 Parameter count formulas — convolution: `(C_in × C_out × k × k) + C_out` (bias); linear layer: `(in × out) + out`.
 
-### Details
+### Design choices
 
 - Convolution weights initialized with **Xavier uniform** (`xavier_uniform_`).
-- The network head is split into two explicit blocks: `feature` (feature extractor) and `classifier` (classifier) — handy for probing later (hooks on `feature`).
-- Loss: `CrossEntropyLoss`; optimizer: Adam (lr = 1e-3); batch size: 128.
+- The network is split into two explicit blocks: `feature` (feature extractor: `conv1` → `conv3`) and `classifier` (fully connected head: `lin1` → `lin4`) — handy for probing later (hooks on `feature`).
 
 
