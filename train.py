@@ -37,7 +37,7 @@ def train(
     checkpoint_dir=None,
     checkpoint_every=20,
     resume_from: bool =None,
-    freeze: bool =None,
+    freeze: bool =False,
     seed: int | None = None,
 ):
     """Training loop with TensorBoard logging and optional checkpointing.
