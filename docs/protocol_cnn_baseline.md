@@ -86,11 +86,11 @@ So that baseline vs augmentation is interpretable:
 
 | notebook | content |
 |---|---|
-| `dataops/01-train_baseline.ipynb` | baseline training (no augmentation) |
-| `dataops/02a-data_augmentation.ipynb` | augmentation with black fill |
-| `dataops/02b-data_augmentation.ipynb` | augmentation with estimated-background fill |
-| `dataops/03a-model_interpretability.ipynb` | saliency + Grad-CAM on the black-fill model |
-| `dataops/03b-model_interpretability.ipynb` | saliency + Grad-CAM on the background-fill model |
-| `dataops/06a-probing_SimpleCNN.ipynb` | linear probing of intermediate layers |
+| `notebooks/01-train_baseline.ipynb` | baseline training (no augmentation) |
+| `notebooks/02a-data_augmentation.ipynb` | augmentation with black fill |
+| `notebooks/02b-data_augmentation.ipynb` | augmentation with estimated-background fill |
+| `notebooks/03a-model_interpretability.ipynb` | saliency + Grad-CAM on the black-fill model |
+| `notebooks/03b-model_interpretability.ipynb` | saliency + Grad-CAM on the background-fill model |
+| `notebooks/06a-probing_SimpleCNN.ipynb` | linear probing of intermediate layers |
 
 Results are consolidated in `docs/results_summary.md`.

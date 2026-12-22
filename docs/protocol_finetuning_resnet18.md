@@ -2,7 +2,7 @@
 
 This document describes the **transfer-learning protocol** applied to a pretrained ResNet-18: three strategies of increasing flexibility (frozen backbone, partial fine-tuning of `layer4` + head, full fine-tuning). The results are summarized in `docs/results_summary.md`.
 
-Companion notebooks: `dataops/04-transfer_learning_ResNet18.ipynb` (frozen and partial fine-tuning) and `dataops/05-fine-tuned_all_ResNet18.ipynb` (full fine-tuning).
+Companion notebooks: `notebooks/04-transfer_learning_ResNet18.ipynb` (frozen and partial fine-tuning) and `notebooks/05-fine-tuned_all_ResNet18.ipynb` (full fine-tuning).
 
 ---
 

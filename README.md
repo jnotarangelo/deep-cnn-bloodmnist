@@ -9,7 +9,7 @@ analyses.
 ## Results at a glance
 
 Test-split scores of the best-validation checkpoint of each run (macro-F1, seed 42).
-All numbers are recomputed automatically by `dataops/07-conclusion.ipynb` from the saved
+All numbers are recomputed automatically by `notebooks/07-conclusion.ipynb` from the saved
 checkpoints:
 
 | run | epochs | best val macro-F1 (epoch) | test macro-F1 | test balanced acc |
@@ -61,7 +61,7 @@ checkpoints:
 ## Repository structure
 
 ```
-├── dataops/                              # Jupyter notebooks, in execution order
+├── notebooks/                            # Jupyter notebooks, in execution order
 │   ├── 00-explore_data.ipynb             # dataset exploration, class distribution
 │   ├── 01-train_baseline.ipynb           # SimpleCNN from scratch, no augmentation
 │   ├── 02a-data_augmentation.ipynb       # augmentation, black fill
@@ -91,12 +91,12 @@ checkpoints:
 
 ```bash
 uv sync              # Python 3.12, torch 2.2.2 / torchvision 0.17.2 (see pyproject.toml)
-uv run jupyter lab   # open the notebooks in dataops/ in order, 00 → 07
+uv run jupyter lab   # open the notebooks in notebooks/ in order, 00 → 07
 ```
 
 - The dataset downloads automatically on first use into `data/`.
 - `data/`, `runs/` and `checkpoints/` are gitignored (generated); `outputs/` is tracked.
-- After training, `dataops/07-conclusion.ipynb` reloads every best checkpoint and
+- After training, `notebooks/07-conclusion.ipynb` reloads every best checkpoint and
   recomputes the full results table, per-class reports and confusion matrix.
 - Training curves: `tensorboard --logdir runs` → http://localhost:6006 (one subfolder per run).
 

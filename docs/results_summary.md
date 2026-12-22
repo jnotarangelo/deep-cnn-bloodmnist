@@ -2,7 +2,7 @@
 
 Consolidated results of all retained experiments. Protocols are detailed in `docs/protocol_cnn_baseline.md` (SimpleCNN) and `docs/protocol_finetuning_resnet18.md` (ResNet-18). All metrics are computed on the **test split** (3,421 images), on the **best validation macro-F1 checkpoint** of each run, evaluated once. Seed 42 everywhere.
 
-All numbers below can be **regenerated automatically** by running `dataops/07-conclusion.ipynb`, which reloads every best checkpoint and re-evaluates it on the test split.
+All numbers below can be **regenerated automatically** by running `notebooks/07-conclusion.ipynb`, which reloads every best checkpoint and re-evaluates it on the test split.
 
 ---
 
@@ -25,7 +25,7 @@ All numbers below can be **regenerated automatically** by running `dataops/07-co
 
 ## 2. Per-class analysis
 
-Test F1-score per class, recomputed for **all** runs by `dataops/07-conclusion.ipynb`:
+Test F1-score per class, recomputed for **all** runs by `notebooks/07-conclusion.ipynb`:
 
 | class | SimpleCNN baseline | SimpleCNN fill0 | SimpleCNN fillBG | ResNet18 frozen | ResNet18 ft4 | ResNet18 full FT |
 |---|---:|---:|---:|---:|---:|---:|
